@@ -3,23 +3,24 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { SITE_URL } from '@/lib/site';
-import { FREE_PLAN, PAID_PLANS } from '@/lib/billing-catalog';
 import { PostHog } from '@/components/PostHog';
+import icon from './_assets/icon.png';
+import share from './_assets/share.png';
 
 // Variable Inter (no weight list): the design uses in-between weights such as
-// 450, 550 and 650.
+// 450, 550 and 650. Not preloaded: the homepage has its own fonts.
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
   display: 'swap',
+  preload: false,
 });
 
-const TITLE = 'Meta ad research, briefs & creative for DTC brands - Loopy';
+const TITLE = 'More ads worth testing | Loopy';
 const DESCRIPTION =
-  "Drop in your brand's website. Loopy reads the real brand, researches your customers and competitors, and turns it into ranked ad concepts and a ready-to-use creative brief in minutes, then renders the on-brand creative too. Your first brief is free.";
+  'Loopy is a creative agency for 7 to 9 figure brands. We turn what real customers say into AI ads.';
 
-// Entity-identity structured data: Organization + WebSite identify Loopy as a
-// distinct entity; SoftwareApplication carries the plan offers.
+// Organization + WebSite identify Loopy as a distinct entity.
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -28,7 +29,8 @@ const jsonLd = {
       '@id': `${SITE_URL}/#organization`,
       name: 'Loopy',
       url: SITE_URL,
-      logo: `${SITE_URL}/loopy-logo.png`,
+      description: DESCRIPTION,
+      logo: `${SITE_URL}${icon.src}`,
       // Entity corroboration for search + AI answer engines. Add G2/Capterra/X
       // profiles here as they exist.
       sameAs: ['https://www.linkedin.com/company/tryloopy'],
@@ -40,29 +42,6 @@ const jsonLd = {
       url: SITE_URL,
       publisher: { '@id': `${SITE_URL}/#organization` },
     },
-    {
-      '@type': 'SoftwareApplication',
-      name: 'Loopy',
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Web',
-      url: SITE_URL,
-      description:
-        "Loopy automates the research and brief work behind a DTC brand's Meta ads: drop in the brand's website, and it reads the real brand, researches customers and competitors, then turns it into ranked ad concepts and a ready-to-use creative brief, with on-brand renders attached.",
-      offers: [
-        {
-          '@type': 'Offer',
-          name: FREE_PLAN.name,
-          price: '0',
-          priceCurrency: 'USD',
-        },
-        ...PAID_PLANS.map((plan) => ({
-          '@type': 'Offer',
-          name: plan.name,
-          price: String(plan.monthlyPrice),
-          priceCurrency: 'USD',
-        })),
-      ],
-    },
   ],
 };
 
@@ -70,9 +49,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
-  // Favicon comes from the app/icon.png file convention (the real Loopy
-  // logomark). Next auto-injects the <link rel="icon"> tag, so no manual
-  // icons config is needed here.
+  // Imported, not app/icon.png or app/opengraph-image: next.config.ts redirects
+  // every path outside /_next, so those files would never load.
+  icons: { icon: icon.src, apple: icon.src },
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
@@ -80,6 +59,7 @@ export const metadata: Metadata = {
     siteName: 'Loopy',
     title: TITLE,
     description: DESCRIPTION,
+    images: [{ url: share.src, width: share.width, height: share.height, alt: 'Loopy: More ads worth testing' }],
   },
   twitter: {
     card: 'summary_large_image',
