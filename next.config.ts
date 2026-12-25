@@ -19,11 +19,12 @@ const nextConfig: NextConfig = {
   // Temporary (307) so the target can move without browsers caching it.
   // The homepage is served here. Every other page goes to the app's waitlist page (owner, 22 Nov 2026): signups are waitlist-only, so the
   // old "try it" / "book a demo" buttons here lead nowhere. Query strings (utm tags) carry over. /ingest stays
-  // for the PostHog proxy.
+  // for the PostHog proxy. /_next must be listed: `next start` leaves it out of redirects by itself, Vercel doesn't,
+  // and the page then loses its styles, scripts and pictures.
   async redirects() {
     return [
       { source: '/resources/:path*', destination: 'https://app.tryloopy.io/resources/:path*', permanent: false },
-      { source: '/:path((?!ingest(?:/|$)|resources(?:/|$)|for(?:/|$)).+)', destination: 'https://app.tryloopy.io/start', permanent: false },
+      { source: '/:path((?!_next(?:/|$)|ingest(?:/|$)|resources(?:/|$)|for(?:/|$)).+)', destination: 'https://app.tryloopy.io/start', permanent: false },
     ];
   },
   async rewrites() {
