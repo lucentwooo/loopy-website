@@ -1,14 +1,13 @@
 # Loopy — Landing Page
 
-Marketing site for **Loopy** (tryloopy.io): Meta ads, built for B2B SaaS. We learn the
-product, write the angles, ship the creative, and run the ads — tuned for trial
-signups, not add-to-carts.
+Marketing site for **Loopy** (tryloopy.io), a creative agency that makes AI ads for 7 to 9
+figure brands. See `CLAUDE.md` for how it is put together.
 
 ## Stack
 
 - **Next.js** (App Router) + **TypeScript**
 - **CSS Modules** over a shared design-token layer (`styles/tokens.css`)
-- **Inter** (variable font) via `next/font`
+- **Funnel Display** and **Funnel Sans** on the homepage, **Inter** elsewhere, via `next/font`
 - **Vitest** + React Testing Library for logic/behavior tests
 - Static deploy on **Vercel** (no backend)
 
@@ -41,7 +40,4 @@ docs/superpowers/    # design spec + this plan
 
 ## Notes
 
-- The waitlist form is client-only (inline confirmation, no persistence). A real
-  endpoint can be wired into `components/ui/WaitlistForm.tsx` later without
-  changing markup.
 - `legacy/` is reference only; nothing in the app imports from it.

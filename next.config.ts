@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
   images: {
+    // The homepage renders are about half the size in AVIF as in WebP.
+    formats: ['image/avif', 'image/webp'],
     // Next 16 only serves qualities on this allowlist (default [75]).
     // 90 is for dense text screenshots (the mechanism site-scroll mock),
     // where q75 WebP visibly smears small type.
@@ -17,13 +19,12 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   // The ad breakdowns live in the app; Reels may link the bare domain.
   // Temporary (307) so the target can move without browsers caching it.
-  // Every other page goes to the app's waitlist page (owner, 22 Nov 2026): signups are waitlist-only, so the
+  // The homepage is served here. Every other page goes to the app's waitlist page (owner, 22 Nov 2026): signups are waitlist-only, so the
   // old "try it" / "book a demo" buttons here lead nowhere. Query strings (utm tags) carry over. /ingest stays
   // for the PostHog proxy.
   async redirects() {
     return [
       { source: '/resources/:path*', destination: 'https://app.tryloopy.io/resources/:path*', permanent: false },
-      { source: '/', destination: 'https://app.tryloopy.io/start', permanent: false },
       { source: '/:path((?!ingest(?:/|$)|resources(?:/|$)|for(?:/|$)).+)', destination: 'https://app.tryloopy.io/start', permanent: false },
     ];
   },
