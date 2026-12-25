@@ -7,8 +7,6 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
   images: {
-    // The homepage renders are about half the size in AVIF as in WebP.
-    formats: ['image/avif', 'image/webp'],
     // Next 16 only serves qualities on this allowlist (default [75]).
     // 90 is for dense text screenshots (the mechanism site-scroll mock),
     // where q75 WebP visibly smears small type.

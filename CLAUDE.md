@@ -43,6 +43,14 @@ the copy as data at the top, one `Home.module.css`, `Logo.tsx` (the wordmark, wh
 eyes) and `BookCall.tsx` (the button). `app/page.tsx` loads its fonts, Funnel Display and
 Funnel Sans. Its colours are local to `.page`, not the `--loopy-*` tokens.
 
+**The homepage motion always ends on the approved picture.** Each line picture is a plain
+`<picture>` (`Picture.tsx`) with a WebGL canvas over it (`LineArt.tsx`, `line-gl.ts`) that shows
+only while part of the line is drawn. The hero line draws on load and the knot pulls out as you
+scroll. The step line runs through the three steps. `Motion.tsx` has the two smaller tools:
+`Scrub` sets `--p` from the scroll, `Play` flips `data-play` once. With reduced motion, no
+WebGL, or a failed file, the page is the still mockup. `docs/line-art/` has the scripts that
+made the picture sizes and the canvas's helper files.
+
 **The older pages** use Nav/Footer with a `page` prop for their links. `app/pricing/page.tsx`
 is Nav → Pricing (`standalone`) → Compare → Faq → Footer. The SEO page uses Nav/Faq/Footer
 with `page="content"` and its own FAQ items. Each section lives in `components/<Section>/`
@@ -65,7 +73,7 @@ only on the one primary pill per screen; pop colors only inside illustration car
 Inline custom properties (`style={{ '--o': '-90px' }}`) are typed by
 `types/react-css-vars.d.ts`.
 
-**Images go through next/image and are imported, not linked from `public/`.** The catch-all
+**Images are imported, not linked from `public/`.** The catch-all
 redirect catches every path outside `/_next`, so a `/public` file, `app/icon.png` or
 `app/opengraph-image` never loads on the live site. The favicon and share card are in
 `app/_assets/` and set in `app/layout.tsx`. Give a resized image an explicit `aspect-ratio`
@@ -88,17 +96,18 @@ PostHog; homepage buttons send `book_call_click` with a `placement`.
 ## Conventions
 
 - **Client vs server:** everything is a server component except
-  `components/Home/BookCall.tsx` (click tracking), `components/Pricing/Pricing.tsx`
-  (monthly / yearly toggle) and `components/PostHog.tsx`.
+  `components/Home/BookCall.tsx` (click tracking), `components/Home/LineArt.tsx` and
+  `Motion.tsx` (motion), `components/Pricing/Pricing.tsx` (monthly / yearly toggle) and
+  `components/PostHog.tsx`.
   The phone nav menu and the FAQ are native `<details>`. No animation libraries.
 - **Breakpoints:** the homepage has one, 700 (steps stack). The older pages use 1180, 960, 720
   (phone: 16px gutter, 112px section gap, hamburger nav) and 380.
 - **Reduced motion:** the base CSS drops transitions under `prefers-reduced-motion`, and the
-  homepage stops its eyes.
+  homepage shows its finished state with nothing moving.
 - **Visual parity:** shoot the production build (`npm run start -- -p 3100`) and the
   mockup full page at 1440 and 390 with reduced motion, and diff them. Page heights
-  match exactly and pixels outside images match; the only differences are inside
-  images, where next/image re-encodes and resizes.
+  match exactly. The only differences are picture compression and sub-pixel edges on the two
+  headlines that are split into words.
 - `legacy/` is the original static HTML/CSS, kept for reference only. Nothing in `app/`
   or `components/` imports from it. Don't wire it into the build.
 - Design specs and implementation plans live in `docs/superpowers/`.

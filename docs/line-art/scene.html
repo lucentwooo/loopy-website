@@ -1,0 +1,49 @@
+<body style="margin:0"><script type="importmap">{"imports":{"three":"./build/three.module.js","three/addons/":"./examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three'; import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'; import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setClearColor(0,0);r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;document.body.append(r.domElement);
+const env=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.08).texture;
+const mat=(c,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:.55,clearcoat:.35,clearcoatRoughness:.35,...o});
+function chair(c){const g=new T.Group(),m=mat(c);const add=(ge,x,y,z,rx=0)=>{const q=new T.Mesh(ge,m);q.position.set(x,y,z);q.rotation.x=rx;q.castShadow=q.receiveShadow=true;g.add(q)};
+ add(new RoundedBoxGeometry(1.12,.3,1.06,14,.15),0,.98,0);
+ add(new RoundedBoxGeometry(1.12,.7,.28,14,.14),0,1.76,-.53,-.14);
+ const tube=(p)=>{const q=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(a=>new T.Vector3(...a)),false,'centripetal'),60,.068,24),m);q.castShadow=q.receiveShadow=true;g.add(q);for(const e of [p[0],p[p.length-1]]){const s=new T.Mesh(new T.SphereGeometry(.068,24,24),m);s.position.set(...e);s.castShadow=true;g.add(s)}};
+ for(const x of [-.42,.42]){tube([[x*1.14,.068,.5],[x*1.05,.5,.44],[x,.95,.38]]);tube([[x*1.14,.068,-.56],[x*1.02,.5,-.46],[x,1,-.42],[x,1.5,-.47]])}
+ return g}
+function tubeMesh(j){const V=j.pts.map(a=>new T.Vector3(a[0],-a[1],a[2]));const cur=new T.CatmullRomCurve3(V,false,'centripetal');const g=new T.TubeGeometry(cur,j.seg||1600,j.rad,72,false);const [a,b,d]=(j.cols||['#1230b8','#1c42e6','#5f9dff']).map(c=>new T.Color(c));const col=[],p=g.attributes.position;for(let i=0;i<p.count;i++){const t=Math.min(1,Math.max(0,p.getX(i)/j.w));let u=g.attributes.uv.getX(i);if(j.umap){const L2=cur.getLength(),x=p.getX(i);u=x<j.umap.x?j.umap.u0+(j.umap.u1-j.umap.u0)*Math.max(0,x/j.umap.x):1-(L2*(1-u))/j.umap.len}const k=u<.5?a.clone().lerp(b,u*2):b.clone().lerp(d,(u-.5)*2);col.push(k.r,k.g,k.b)}g.setAttribute('color',new T.Float32BufferAttribute(col,3));const M=mat('#fff',{vertexColors:true,roughness:.5,clearcoat:.25});if(j.clip){M.onBeforeCompile=h=>{h.uniforms.uTop={value:j.clip.tex};h.vertexShader='varying float vU;\n'+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvU=uv.x;');h.fragmentShader='varying float vU;uniform sampler2D uTop;\n'+h.fragmentShader.replace('void main() {','void main() {float t0=texelFetch(uTop,ivec2(gl_FragCoord.xy),0).r;if(t0<0.||'+(j.clip.later?'vU<t0+'+j.clip.e:'vU>t0-'+j.clip.e)+')discard;')}}if(j.clip)M.customProgramCacheKey=()=>'clip'+j.clip.later;if(j.shade){M.colorWrite=false;M.depthWrite=false}const m=new T.Mesh(g,M);m.castShadow=m.receiveShadow=true;return m}
+function bubble(q){// puffy balloon: superellipse sheet plus a tapered, curved horn for the tail
+ const A=q.w/2,B=q.h/2,n=q.n||3,NT=900,NS=90,T_=q.d||B*.62,P=[],I=[],G=new T.Group(),mt=mat(q.c,{roughness:.75,clearcoat:0,specularIntensity:.45,side:T.DoubleSide,shadowSide:T.DoubleSide});
+ for(let i=0;i<=NT;i++){const th=i/NT*Math.PI*2,c=Math.cos(th),s=Math.sin(th),r=Math.pow(Math.pow(Math.abs(c)/A,n)+Math.pow(Math.abs(s)/B,n),-1/n);for(let k=0;k<=NS;k++){const f=Math.sin(k/NS*Math.PI/2);P.push(r*f*c,r*f*s,T_*Math.sqrt(Math.max(0,1-Math.pow(f,3.2))))}}
+ const W=NS+1;for(let i=0;i<NT;i++)for(let k=0;k<NS;k++){const a=i*W+k,b=a+W;I.push(a,a+1,b,a+1,b+1,b)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+ const N=g.attributes.normal;for(let k=0;k<=NS;k++){const a=k,b=NT*W+k,x=N.getX(a)+N.getX(b),y=N.getY(a)+N.getY(b),z=N.getZ(a)+N.getZ(b),l=Math.hypot(x,y,z)||1;N.setXYZ(a,x/l,y/l,z/l);N.setXYZ(b,x/l,y/l,z/l)}for(let i=0;i<=NT;i++)N.setXYZ(i*W,0,0,1);
+ const add=(ge,M,x=0,y=0,z=0)=>{const m=new T.Mesh(ge,M);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;G.add(m)};add(g,mt);
+ const d=Math.sign(q.tail||-1),x0=d*A*.5,cur=new T.QuadraticBezierCurve3(new T.Vector3(x0-d*B*.12,-B*.55,T_*.12),new T.Vector3(x0+d*B*.02,-B*1.18,T_*.1),new T.Vector3(x0+d*B*.5,-B*1.36,T_*.08)),r0=B*.36,r1=B*.045,ns=120,nr=64,tg=new T.TubeGeometry(cur,ns,1,nr,false),tp=tg.attributes.position,tn=tg.attributes.normal;
+ for(let i=0;i<=ns;i++){const u=i/ns,c=cur.getPointAt(u),r=r0+(r1-r0)*Math.pow(u,.9);for(let k=0;k<=nr;k++){const v=i*(nr+1)+k;tp.setXYZ(v,c.x+tn.getX(v)*r,c.y+tn.getY(v)*r,c.z+tn.getZ(v)*r)}}tg.computeVertexNormals();add(tg,mt);const e=cur.getPoint(1);add(new T.SphereGeometry(r1*1.01,32,32),mt,e.x,e.y,e.z);
+ if(q.dots)for(const k of [-1,0,1]){const M=mat(q.dots,{roughness:.6,clearcoat:0});add(new T.SphereGeometry(q.h*.075,40,40),M,k*q.h*.27,0,T_*.98)}
+ G.position.set(q.x,-q.y,q.z||0);G.rotation.set(q.rx||0,q.ry||0,q.rz||0);return G}
+window.draw=(j)=>{const K=j.k||1;r.setSize(j.w*K,j.h*K);const s=new T.Scene();s.environment=env;s.environmentIntensity=j.env??.5;let c,tgt,scale;
+ if(j.kind==='tube'){c=new T.OrthographicCamera(0,j.w,0,-j.h,-6000,6000);c.position.z=2000;if(j.pts)s.add(tubeMesh(j));if(j.cap){const e=j.pts[j.pts.length-1],q=new T.Mesh(new T.SphereGeometry(j.rad,48,48),mat((j.cols||[0,0,'#5f9dff'])[2],{roughness:.5,clearcoat:.25}));q.position.set(e[0],-e[1],e[2]);q.castShadow=q.receiveShadow=true;s.add(q)}for(const q of j.bubs||[])s.add(bubble(q));const pl=new T.Mesh(new T.PlaneGeometry(j.w*3,j.h*3),new T.ShadowMaterial({color:'#0a1f78',opacity:.16}));pl.position.set(j.w/2,-j.h/2,-(j.wall||420));pl.receiveShadow=true;s.add(pl);tgt=new T.Vector3(j.w/2,-j.h/2,0);scale=j.w*.75}
+ else{c=new T.PerspectiveCamera(j.fov,j.w/j.h,.1,200);c.position.set(...j.cam);c.lookAt(...j.look);if(j.shift)c.setViewOffset(j.w,j.h,j.shift[0],j.shift[1],j.w,j.h);for(const q of j.chairs){const g=chair(q.c);g.position.set(q.x,0,q.z);g.rotation.y=q.r||0;s.add(g)}const pl=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShadowMaterial({color:'#0b1a4a',opacity:.34}));pl.rotation.x=-Math.PI/2;pl.position.y=.035;pl.receiveShadow=true;s.add(pl);tgt=new T.Vector3(...j.look);scale=j.span}
+ const l=new T.DirectionalLight('#fff',j.light??2.1);l.castShadow=true;l.target.position.copy(tgt);Object.assign(l.shadow.camera,{left:-scale,right:scale,top:scale,bottom:-scale,near:.01,far:scale*8});l.shadow.mapSize.set(4096,4096);l.shadow.bias=-.0012;l.shadow.normalBias=j.kind==='tube'?3:.012;s.add(l,l.target);
+ const N=j.n||150,W=j.w*K,H=j.h*K,acc=new Float32Array(W*H*4),buf=new Uint8Array(W*H*4),gl=r.getContext();
+ for(let i=0;i<N;i++){const u=(i+.5)/N,v=(i*.61803398875)%1;let d;const k=i%3; 
+  if(j.kind==='tube'){const a=v*6.2832,q=Math.sqrt(u)*(k?.95:.35);d=new T.Vector3(-.25+q*Math.cos(a),.55+q*Math.sin(a),1.15)}
+  else if(k){const a=v*6.2832,y=Math.sqrt(1-u*.88);const q=Math.sqrt(1-y*y);d=new T.Vector3(q*Math.cos(a),y,q*Math.sin(a))}else{const a=v*6.2832,q=Math.sqrt(u)*.38;d=new T.Vector3(-.75+q*Math.cos(a),1.25,.75+q*Math.sin(a))}
+  l.position.copy(tgt).addScaledVector(d.normalize(),scale*3);r.render(s,c);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,buf);for(let q=0;q<buf.length;q++)acc[q]+=buf[q]}
+ const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d'),im=x.createImageData(W,H);
+ for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const a=((H-1-y)*W+xx)*4,b=(y*W+xx)*4,al=acc[a+3]/N;im.data[b+3]=al+Math.random()*.6;const f=al>0?255/al:0;for(let q=0;q<3;q++)im.data[b+q]=Math.min(255,acc[a+q]/N*f+Math.random()*.6)}
+ x.putImageData(im,0,0);return o.toDataURL()};
+function data(j,clip){const K=j.k||1,W=j.w*K,H=j.h*K;r.setSize(W,H);const g=tubeMesh({...j,clip:null}).geometry;
+ const m=new T.ShaderMaterial({uniforms:{uTop:{value:clip?.tex||null}},vertexShader:'varying float vU;varying float vN;void main(){vU=uv.x;vN=normalize(normalMatrix*normal).z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'varying float vU;varying float vN;uniform sampler2D uTop;void main(){'+(clip?'float t0=texelFetch(uTop,ivec2(gl_FragCoord.xy),0).r;if(t0<0.||'+(clip.later?'vU<t0+'+clip.e:'vU>t0-'+clip.e)+')discard;':'')+'gl_FragColor=vec4(vU,vN,0.,1.);}'});
+ const c=new T.OrthographicCamera(0,j.w,0,-j.h,-6000,6000);c.position.z=2000;const s=new T.Scene();s.add(new T.Mesh(g,m));
+ const rt=new T.WebGLRenderTarget(W,H,{type:T.FloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter});r.setRenderTarget(rt);r.setClearColor(new T.Color(-1,-1,-1),1);
+ // three clamps the clear colour, so clear by hand
+ const gl=r.getContext();r.clear();gl.clearColor(-1,-1,-1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);r.autoClear=false;r.render(s,c);r.autoClear=true;
+ const o=new Float32Array(W*H*4);r.readRenderTargetPixels(rt,0,0,W,H,o);r.setRenderTarget(null);r.setClearColor(0,0);return{o,tex:rt.texture,W,H}}
+const b64=a=>{const u=new Uint8Array(a.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+window.maps=(j)=>{const V=j.pts.map(a=>new T.Vector3(a[0],-a[1],a[2])),cur=new T.CatmullRomCurve3(V,false,'centripetal');cur.arcLengthDivisions=6000;const len=cur.getLength(),e=(j.rad*3.2/len).toFixed(6);
+ const top=data(j),out={len,top:b64(top.o),path:Array.from({length:801},(_,i)=>{const p=cur.getPointAt(i/800);return[p.x,-p.y]})};
+ out.shade=draw({...j,n:90,shade:1});out.full=draw({...j,n:j.n||48});
+ for(const later of j.layers){let from=top.tex;for(const n of ['','2']){const cl={tex:from,e,later},k=(later?'L':'E')+n,d=data(j,cl);out[k]=b64(d.o);out[k+'img']=draw({...j,n:j.n||48,clip:cl});from=d.tex}}return out};window.ready=1</script>

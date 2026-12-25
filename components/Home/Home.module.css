@@ -64,14 +64,19 @@
 .page .finalNote { text-wrap: balance; }
 
 .art { position: relative; width: 100%; margin-top: clamp(40px, 3.4vw, 48px); }
-.artFade { -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+.artFade { position: relative; -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
 .artFade img { width: 100%; height: auto; aspect-ratio: 2880 / 760; }
+.line { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+[data-art='live'] .line { visibility: visible; }
+.stepArt[data-art='live'] img { opacity: 0; }
+.eye { position: absolute; top: 40.5%; width: 4.6%; aspect-ratio: 1; margin: -2.3% 0 0 -2.3%; }
 .ball {
-  position: absolute; top: 40.5%; width: 4.6%; aspect-ratio: 1; margin: -2.3% 0 0 -2.3%; border-radius: 50%;
+  display: block; width: 100%; height: 100%; border-radius: 50%;
   background: radial-gradient(circle at 36% 27%, #5b6796 0, #28315c 24%, #131a3d 55%, #0b1030 100%);
   box-shadow: 0 18px 26px -8px rgba(10, 31, 120, .34);
   transform: translate(0, -38%);
   animation: ball 10s cubic-bezier(.65, 0, .15, 1) infinite;
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1);
 }
 @keyframes ball {
   0%, 40% { transform: translate(0, -38%); }
@@ -94,7 +99,8 @@
 .tableHead { align-items: end; padding-bottom: clamp(16px, 1.7vw, 24px); }
 .tableHead p { font: 500 clamp(21px, 1.95vw, 28px)/1.2 var(--display); letter-spacing: -.025em; color: var(--muted); }
 .tableLogo { display: block; width: clamp(84px, 8vw, 112px); height: auto; margin-bottom: -6px; color: var(--blue); }
-.tableRow { padding: clamp(18px, 1.9vw, 27px) 0; border-top: 1px solid #d9dfea; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.4; }
+.tableRow { position: relative; padding: calc(clamp(18px, 1.9vw, 27px) + 1px) 0 clamp(18px, 1.9vw, 27px); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.4; }
+.tableRow::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: #d9dfea; transform-origin: left; }
 .tableRow p:first-child { color: var(--muted); }
 .tableRow p:last-child { font-weight: 500; }
 
@@ -102,7 +108,7 @@
 .how { padding-left: 0; padding-right: 0; }
 .how h2 { padding: 0 var(--gutter); }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); margin: clamp(28px, 2.6vw, 38px) 0 clamp(48px, 4.5vw, 64px); }
-.stepArt { overflow: hidden; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
+.stepArt { position: relative; overflow: hidden; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
 .stepArt img { width: 300%; max-width: none; height: auto; aspect-ratio: 2880 / 760; }
 .steps h3 { margin-top: 12px; font: 500 28px/1.2 var(--display); letter-spacing: -.025em; }
 .steps p { max-width: min(310px, 100% - 32px); margin: 8px auto 0; color: var(--muted); }
@@ -130,6 +136,56 @@
 .finalNote { margin-top: 20px; font-size: 17px; line-height: 1.4; }
 .peek { width: min(56%, 290px); aspect-ratio: 573 / 178; margin: clamp(72px, 7vw, 100px) auto 0; overflow: hidden; }
 .peek svg { display: block; width: 100%; height: auto; }
+
+/* Buttons give a little when pressed */
+.button,
+.whiteButton,
+.outlineButton { transition: transform .2s cubic-bezier(.2, .7, .2, 1), opacity .2s, border-color .2s; }
+.button:active,
+.whiteButton:active,
+.outlineButton:active { transform: scale(.97); }
+
+/* Motion. Every one of these ends on the plain layout above. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero: the words rise, then the line draws itself (LineArt.tsx). If it hasn't
+     started within 3s, the picture shows on its own. */
+  .hero h1 span { display: inline-block; animation: rise .9s calc(var(--i) * 80ms) cubic-bezier(.16, 1, .3, 1) backwards; }
+  .hero .lead { animation: rise .9s .34s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .hero .button { animation: rise .9s .44s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .art:not([data-art]) img,
+  .art:not([data-art]) .eye { animation: appear .3s 3s backwards; }
+  .art[data-art='live'] img { opacity: 0; }
+  .art[data-eyes='wait'] .eye { transform: scale(0); }
+  .art[data-eyes='go'] .eye { transition: transform .6s cubic-bezier(.34, 1.7, .5, 1); }
+  .art[data-eyes='go'] .eye + .eye { transition-delay: .12s; }
+
+  /* The way 9 figure brands: each word takes its ink in turn */
+  .inked span[style] { color: color-mix(in srgb, var(--ink) calc(clamp(0, var(--p, 1) * 11 - var(--i), 1) * 100%), #cdd4e2); }
+
+  /* Comparison: the rules draw, then Loopy's side comes up */
+  .tableRow::before { transition: transform 1s calc(var(--row) * 130ms) cubic-bezier(.6, 0, .1, 1); }
+  .tableRow p:last-child { transition: clip-path .8s calc(var(--row) * 130ms + 350ms) cubic-bezier(.16, 1, .3, 1), transform .8s calc(var(--row) * 130ms + 350ms) cubic-bezier(.16, 1, .3, 1); }
+  .table[data-play='wait'] .tableRow::before { transform: scaleX(0); }
+  .table[data-play='wait'] .tableRow p:last-child { clip-path: inset(0 0 100%); transform: translateY(60%); }
+  .table[data-play='go'] .tableRow p:last-child { clip-path: inset(0 0 -20%); }
+
+  /* Steps: the words come up as the line gets there */
+  .steps h3,
+  .steps p { transition: opacity .7s, transform .9s cubic-bezier(.16, 1, .3, 1); }
+  .steps p { transition-delay: 80ms; }
+  .steps [data-play='wait'] :is(h3, p) { opacity: 0; transform: translateY(18px); }
+
+  /* Final call: the blue opens out to the edges, then the eyes pop up */
+  .final { clip-path: inset(0 calc((1 - var(--p, 1)) * 7vw) 0 round calc((1 - var(--p, 1)) * 72px)); }
+  .peek svg { transition: transform 1s .1s cubic-bezier(.3, 1.45, .5, 1); }
+  .peek[data-play='wait'] svg { transform: translateY(66%); }
+
+  .page { interpolate-size: allow-keywords; }
+  .questions details::details-content { height: 0; overflow: clip; transition: height .35s cubic-bezier(.2, .7, .2, 1), content-visibility .35s allow-discrete; }
+  .questions details[open]::details-content { height: auto; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(.45em); } }
+@keyframes appear { from { opacity: 0; } }
 
 @media (max-width: 700px) {
   .art { width: 126%; margin-left: -15%; }
